@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!--
+  =====================================================================
+  admin.html — Espace admin privé
+  ---------------------------------------------------------------------
+  Cette page sert à ajouter, modifier et supprimer les projets affichés
+  sur le site (Acceuil.html).
+
+  Elle est séparée du site :
+    - aucun lien du site ne mène ici, et le site ne charge pas son code ;
+    - les moteurs de recherche ne l'indexent pas (balise "robots") ;
+    - sur GitHub Pages, il faut se connecter avec le compte créé dans
+      Supabase ; sur claude.ai, seul le propriétaire entre.
+
+  Le fonctionnement est dans js/admin.js.
+  =====================================================================
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Demande aux moteurs de recherche de ne pas afficher cette page -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin portfolio</title>
+  <meta name="claude:search" content="Espace de gestion privé du portfolio : formulaire pour ajouter un projet avec titre, catégorie, description et image, et liste des projets publiés avec boutons modifier et supprimer.">
+
+  <!-- Mêmes polices et même feuille de style que le site -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="Acceuil.css">
+  <!-- Styles propres à l'admin (après ceux du site) -->
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- =====================================================================
+     MENU DE L'ADMIN
+     ===================================================================== -->
+<nav>
+  <div class="in">
+    <b><a href="Acceuil.html">Yves<i>.</i></a></b>
+    <a href="Acceuil.html#projets" class="adm">Voir le site</a>
+  </div>
+</nav>
+
+<!-- =====================================================================
+     ESPACE ADMIN
+     ===================================================================== -->
+<main class="band" id="admin">
+  <div class="in">
+
+    <!-- Haut de la page -->
+    <div class="top">
+      <div>
+        <h2>Espace admin</h2>
+        <p id="astat">Ajoutez, modifiez ou supprimez les projets affichés sur votre portfolio.</p>
+      </div>
+      <!-- Bouton de déconnexion (visible une fois connecté avec Supabase) -->
+      <button type="button" class="btn" id="logout" hidden>Se déconnecter</button>
+    </div>
+
+    <!-- Affiché pendant la vérification des droits -->
+    <p class="empty" id="wait">Vérification de l'accès…</p>
+
+    <!-- Formulaire de connexion (site sur GitHub Pages avec Supabase).
+         Le compte se crée dans Supabase : Authentication > Users > Add user. -->
+    <form id="login" class="locked" hidden>
+      <h3>Connexion</h3>
+      <label for="l-mail">E-mail<input id="l-mail" type="email" autocomplete="username" required></label>
+      <label for="l-pass">Mot de passe<input id="l-pass" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="btn p">Se connecter</button>
+      <p class="msg" id="lmsg" role="status"></p>
+    </form>
+
+    <!-- Message pour les visiteurs qui n'ont pas le droit d'entrer -->
+    <div class="locked" id="locked" hidden>
+      <h3>Accès réservé</h3>
+      <p style="margin-top:10px;color:var(--soft)">Cette page est réservée au propriétaire du portfolio.</p>
+    </div>
+
+    <!-- Panneau de gestion (caché tant que les droits ne sont pas vérifiés) -->
+    <div class="two" id="apanel" hidden>
+
+      <!-- Formulaire d'ajout / de modification d'un projet -->
+      <form id="aform">
+        <h3 id="ftitle">Nouveau projet</h3>
+        <label for="p-titre">Titre<input id="p-titre" required maxlength="80" placeholder="Ex. Affiche du festival"></label>
+        <!-- À MODIFIER : la liste des catégories proposées -->
+        <label for="p-cat">Catégorie
+          <select id="p-cat">
+            <option>Branding</option>
+            <option>Print</option>
+            <option>Digital</option>
+            <option>Audiovisuel</option>
+            <option>Marketing</option>
+          </select>
+        </label>
+        <label for="p-desc">Description<textarea id="p-desc" maxlength="400" placeholder="Le contexte, l'objectif et ce que vous avez réalisé."></textarea></label>
+        <label for="p-img">Image du projet<input id="p-img" type="file" accept="image/*"></label>
+        <div class="prev" id="prev">Aucune image choisie</div>   <!-- aperçu de l'image -->
+        <div class="row">
+          <button type="submit" class="btn p" id="psave">Enregistrer</button>
+          <button type="button" class="btn g" id="pcancel" hidden>Annuler</button>
+        </div>
+        <p class="msg" id="amsg" role="status"></p>   <!-- messages : enregistré, erreur... -->
+      </form>
+
+      <!-- Liste des projets déjà publiés (remplie par js/admin.js) -->
+      <div>
+        <h3 style="margin-bottom:14px">Projets publiés <span id="count" style="color:var(--acc)"></span></h3>
+        <div class="list" id="alist"></div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- =====================================================================
+     SCRIPTS : outils partagés, puis l'admin, puis la restauration des
+     champs (version en ligne).
+     ===================================================================== -->
+<!-- Bibliothèque Supabase (base de données en ligne), puis vos réglages -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/commun.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/restauration.js"></script>
+</body>
+</html>
