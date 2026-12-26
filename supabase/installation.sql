@@ -31,6 +31,10 @@ create table if not exists public.projets (
 
 
 -- 2. SÉCURITÉ DE LA TABLE (Row Level Security) ------------------------
+-- Droits d'accès de base (les règles ci-dessous décident ensuite).
+grant select on public.projets to anon, authenticated;
+grant insert, update, delete on public.projets to authenticated;
+
 alter table public.projets enable row level security;
 
 -- Tout le monde (visiteurs compris) peut lire les projets.

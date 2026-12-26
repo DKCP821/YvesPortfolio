@@ -19,6 +19,6 @@
    (projets gardés dans le navigateur de votre ordinateur).
    ===================================================================== */
 window.SUPABASE_CONFIG = {
-  url: '',
+  url: 'https://jsebyvulyfodbowavlrh.supabase.co',
   key: 'sb_publishable_XMEX_EBoT7uRY0CHsi6YYw_Vrq4sJ__'
 };
