@@ -4,8 +4,8 @@
    Ce fichier :
      1. remplit les parties répétitives de la page (bandeau défilant,
         compétences, méthode) à partir de listes faciles à modifier ;
-     2. affiche les projets (vos vrais projets, ou des exemples s'il n'y
-        en a pas encore) avec des boutons de filtre par catégorie ;
+     2. affiche vos projets avec des boutons de filtre par catégorie
+        (ou « Mes projets arrivent bientôt » s'il n'y en a aucun) ;
      3. gère le formulaire de contact.
 
    Il utilise les outils de js/commun.js (objet "Portfolio"), qui doit
@@ -100,66 +100,22 @@ $('steps').innerHTML = steps.map(([titre, texte], i) => `
 
 
 /* ---------------------------------------------------------------------
-   PROJETS D'EXEMPLE
-   Ils s'affichent tant qu'aucun vrai projet n'a été ajouté depuis
-   votre page de gestion. Dès le premier vrai projet, ils disparaissent.
-   --------------------------------------------------------------------- */
-
-// Couleurs utilisées dans les dessins d'exemple.
-const B = '#1f3fd1';  // bleu
-const A = '#ff5a3c';  // corail (accent)
-const W = '#ffffff';  // blanc
-const K = '#0f1330';  // encre (presque noir)
-const Y = '#ffd44d';  // jaune
-
-// Dessins SVG (400 x 300) qui imitent un travail graphique.
-const arts = {
-  // Logo + carte de visite
-  logo: `<svg viewBox="0 0 400 300"><rect width="400" height="300" fill="${B}"/><circle cx="330" cy="40" r="90" fill="#2c4fe6"/><g transform="translate(60 70) rotate(-8)"><rect width="200" height="120" rx="10" fill="#000" opacity=".18" x="8" y="10"/><rect width="200" height="120" rx="10" fill="${W}"/><path d="M40 40l18 10v22l-18 10-18-10V50z" fill="${B}"/><circle cx="40" cy="61" r="6" fill="${A}"/><rect x="72" y="48" width="96" height="10" rx="3" fill="${K}"/><rect x="72" y="66" width="60" height="7" rx="3" fill="#b8bfdc"/></g><g transform="translate(200 120) rotate(6)"><rect width="150" height="150" rx="12" fill="${A}"/><path d="M75 40l30 18v34l-30 18-30-18V58z" fill="${W}"/><circle cx="75" cy="75" r="10" fill="${A}"/></g></svg>`,
-  // Charte graphique : palette de couleurs + typographie
-  charte: `<svg viewBox="0 0 400 300"><rect width="400" height="300" fill="#f4f6ff"/><rect x="30" y="34" width="80" height="110" rx="10" fill="${B}"/><rect x="120" y="34" width="80" height="110" rx="10" fill="${A}"/><rect x="210" y="34" width="80" height="110" rx="10" fill="${Y}"/><rect x="300" y="34" width="70" height="110" rx="10" fill="${K}"/><text x="30" y="225" font-family="Syne,sans-serif" font-weight="800" font-size="64" fill="${K}">Aa</text><rect x="150" y="182" width="210" height="12" rx="4" fill="${K}"/><rect x="150" y="204" width="170" height="8" rx="4" fill="#b8bfdc"/><rect x="150" y="220" width="190" height="8" rx="4" fill="#b8bfdc"/><rect x="30" y="256" width="120" height="8" rx="4" fill="${B}"/></svg>`,
-  // Affiche d'événement
-  poster: `<svg viewBox="0 0 400 300"><rect width="400" height="300" fill="#e9edff"/><rect x="126" y="32" width="170" height="250" fill="#000" opacity=".12"/><rect x="118" y="24" width="170" height="250" fill="${K}"/><circle cx="203" cy="118" r="62" fill="${A}"/><circle cx="240" cy="96" r="30" fill="${Y}"/><rect x="134" y="196" width="120" height="14" fill="${W}"/><rect x="134" y="216" width="90" height="14" fill="${W}"/><rect x="134" y="246" width="60" height="7" fill="#8a91b8"/><rect x="222" y="246" width="50" height="7" fill="${A}"/></svg>`,
-  // Deux flyers promotionnels
-  flyer: `<svg viewBox="0 0 400 300"><rect width="400" height="300" fill="${Y}"/><g transform="rotate(-6 200 150)"><rect x="80" y="40" width="140" height="200" fill="${W}"/><rect x="80" y="40" width="140" height="90" fill="${B}"/><text x="94" y="100" font-family="Syne,sans-serif" font-weight="800" font-size="34" fill="${W}">-30%</text><rect x="94" y="146" width="100" height="10" fill="${K}"/><rect x="94" y="164" width="80" height="7" fill="#b8bfdc"/><rect x="94" y="206" width="70" height="20" rx="10" fill="${A}"/></g><g transform="rotate(5 260 160)"><rect x="200" y="60" width="140" height="200" fill="${K}"/><circle cx="270" cy="130" r="40" fill="${A}"/><rect x="214" y="196" width="100" height="10" fill="${W}"/><rect x="214" y="214" width="70" height="7" fill="#8a91b8"/></g></svg>`,
-  // Post de réseau social dans un téléphone
-  social: `<svg viewBox="0 0 400 300"><rect width="400" height="300" fill="${A}"/><circle cx="50" cy="260" r="80" fill="#ff7a60"/><rect x="138" y="18" width="124" height="264" rx="20" fill="${K}"/><rect x="146" y="40" width="108" height="220" rx="6" fill="${W}"/><circle cx="158" cy="54" r="7" fill="${A}"/><rect x="170" y="50" width="50" height="7" rx="3" fill="#c4c9e0"/><rect x="146" y="68" width="108" height="108" fill="${B}"/><path d="M146 176l40-50 30 34 20-20 18 36z" fill="#2c4fe6"/><circle cx="226" cy="96" r="12" fill="${Y}"/><rect x="154" y="186" width="80" height="8" rx="3" fill="${K}"/><rect x="154" y="200" width="60" height="7" rx="3" fill="#c4c9e0"/></svg>`,
-  // Miniature vidéo avec bouton lecture
-  video: `<svg viewBox="0 0 400 300"><rect width="400" height="300" fill="${K}"/><rect x="40" y="50" width="320" height="180" rx="14" fill="${B}"/><circle cx="300" cy="100" r="70" fill="#2c4fe6"/><rect x="62" y="74" width="150" height="26" fill="${Y}"/><rect x="62" y="108" width="110" height="18" fill="${W}"/><circle cx="200" cy="170" r="30" fill="${A}"/><path d="M192 156l22 14-22 14z" fill="${W}"/><rect x="40" y="248" width="320" height="6" rx="3" fill="#2a3160"/><rect x="40" y="248" width="130" height="6" rx="3" fill="${A}"/></svg>`
-};
-
-// Liste des projets d'exemple. "ex" indique quel dessin utiliser.
-const examples = [
-  { ex: 'logo',   cat: 'Branding',    titre: 'Identité visuelle',     desc: 'Logo, carte de visite et déclinaisons pour une jeune entreprise.' },
-  { ex: 'charte', cat: 'Branding',    titre: 'Charte graphique',      desc: 'Palette, typographies et règles d\'usage d\'une marque.' },
-  { ex: 'poster', cat: 'Print',       titre: 'Affiche d\'événement',  desc: 'Affiche pour un concert, pensée pour être lue de loin.' },
-  { ex: 'flyer',  cat: 'Print',       titre: 'Flyers promotionnels',  desc: 'Campagne de promotion en deux déclinaisons.' },
-  { ex: 'social', cat: 'Digital',     titre: 'Post réseaux sociaux',  desc: 'Série de visuels pour Instagram et Facebook.' },
-  { ex: 'video',  cat: 'Audiovisuel', titre: 'Miniature vidéo',       desc: 'Miniature et habillage pour une chaîne YouTube.' }
-];
-
-
-
-/* ---------------------------------------------------------------------
    AFFICHAGE DES PROJETS
    --------------------------------------------------------------------- */
 
 // Catégorie sélectionnée dans les filtres.
 let filter = 'Tous';
 
-// Visuel d'une carte : dessin SVG pour un exemple, sinon la photo du
-// projet (ou son initiale).
-const artOf = p => p.ex ? arts[p.ex] : thumb(p);
-
 function renderWorks() {
-  const items = state.items;
+  // Liste des projets enregistrés (du plus récent au plus ancien).
+  const list = state.items;
 
-  // Vrais projets s'il y en a ; sinon les exemples (une fois le
-  // chargement terminé).
-  const list = items.length ? items : (state.loaded ? examples : []);
+  // Petit texte au-dessus de la grille : chargement, ou aucun projet.
+  $('wnote').textContent = !state.loaded ? 'Chargement des projets…'
+    : list.length ? '' : 'Mes projets arrivent bientôt.';
 
-  // Petit texte au-dessus de la grille.
-  $('wnote').textContent = !state.loaded ? 'Chargement des projets…' : '';
+  // Pas de filtres tant qu'il n'y a aucun projet.
+  $('filters').hidden = !list.length;
 
   // Boutons de filtre : « Tous » + chaque catégorie présente (sans doublon).
   const cats = ['Tous', ...new Set(list.map(p => p.cat || 'Autre'))];
@@ -173,7 +129,7 @@ function renderWorks() {
     .filter(p => filter === 'Tous' || (p.cat || 'Autre') === filter)
     .map(p => `
       <article class="card">
-        <div class="art">${artOf(p)}</div>
+        <div class="art">${thumb(p)}</div>
         <h3>${esc(p.titre)}</h3>
         <p><span class="c">${esc(p.cat || 'Autre')}</span>${p.desc ? ' · ' + esc(p.desc) : ''}</p>
       </article>`)
